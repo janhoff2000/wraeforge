@@ -86,37 +86,174 @@ end
 
 local campaignLevels = { 15, 31, 45, 53, 60, 64, 65 }
 
--- Keep the engine's save keys when a campaign reward moves to a different area.
-local movedRewards = {
-	["Blind Beast"] = { 4, "Journey's End", "Omniphobia", 51 },
-	["Hinekora"] = { 4, "Halls of the Dead", "Yama's Silver Coin", 53 },
-	["Oswin"] = { 5, "The Grand Arena", "Thrax", 56 },
-	["Clearing The Way"] = { 5, "Den of Pleasure", "Armando", 59 },
-	["Molten Shrine"] = { 5, "The Cisterns", "Mysterious Vial", 55 },
-	["Lythara"] = { 5, "Blighted Crypt", "Gemcrust Skull", 58 },
-	["Abominable Yeti"] = { 6, "Oriana's Dream", "Oriana", 63 },
-	["Siege Of Oriath"] = { 7, "The Ziggurat Refuge", "Doryani", 65 },
-}
+-- PoB 0.26 saved these keys and literal option strings in each ConfigSet.
+-- Keep those stable for old trees, campaign presets and the legacy Seven Pillars choice.
+local pointStat = "+2 Weapon Set Passive Skill Points"
+local campaign, rewardById = {
+	{ id = "questAct 1ClearfellBeira", act = 1, level = 2, area = "Clearfell", info = "Beira",
+		node = 34570, stat = "+10% to Cold Resistance" },
+	{ id = "questAct 1Hunting GroundsCrowbell", act = 1, level = 10, area = "Hunting Grounds", info = "Crowbell",
+		points = 2, stat = pointStat },
+	{ id = "questAct 1FreythornKing In The Mists", act = 1, level = 11, area = "Freythorn", info = "King In The Mists",
+		node = 46213, stat = "+30 to Spirit" },
+	{ id = "questAct 1Ogham FarmlandsUna's Lute", act = 1, level = 12, area = "Ogham Farmlands", info = "Una's Lute",
+		points = 2, stat = pointStat },
+	{ id = "questAct 1Ogham ManorCandlemass", act = 1, level = 15, area = "Ogham Manor", info = "Candlemass",
+		node = 17386, stat = "+20 to maximum Life" },
+	{ id = "questAct 2KethKabala", act = 2, level = 25, area = "Keth", info = "Kabala",
+		points = 2, stat = pointStat },
+	{ id = "questAct 2Valley of the TitansMedallion", act = 2, level = 26, area = "Valley of the Titans", info = "Medallion",
+		node = 22820, choice = {
+			"30% increased Charm Charges Gained\n\t+1 Charm Slot",
+			"30% increased Charm Effect Duration\n\t+1 Charm Slot",
+		} },
+	{ id = "questAct 2DesharThe Final Letter", act = 2, level = 28, area = "Deshar", info = "The Final Letter",
+		points = 2, stat = pointStat },
+	{ id = "questAct 2Spires of DesharSisters of Garukhan Shrine", act = 2, level = 30, area = "Spires of Deshar", info = "Sisters of Garukhan Shrine",
+		node = 49308, stat = "+10% to Lightning Resistance" },
+	{ id = "questAct 3Jungle RuinsMighty Silverfist", act = 3, level = 34, area = "Jungle Ruins", info = "Mighty Silverfist",
+		points = 2, stat = pointStat },
+	{ id = "questAct 3Azak BogIgnagduk", act = 3, level = 36, area = "Azak Bog", info = "Ignagduk",
+		node = 14354, stat = "+30 to Spirit" },
+	{ id = "questAct 3Venom CryptsVenom Draught", act = 3, level = 35, area = "Venom Crypts", info = "Venom Draught",
+		node = 52660, choice = {
+			"25% increased Stun Threshold",
+			"30% increased Elemental Ailment Threshold",
+			"25% increased Mana Regeneration Rate",
+		} },
+	{ id = "questAct 3Jiquani's MachinariumBlackjaw", act = 3, level = 37, area = "Jiquani's Machinarium", info = "Blackjaw",
+		node = 49123, stat = "+10% to Fire Resistance" },
+	{ id = "questAct 3AggoratBlood Sacrifice", act = 3, level = 44, area = "Aggorat", info = "Blood Sacrifice",
+		points = 2, stat = pointStat },
+	{ id = "questAct 4Isle Of KinBlind Beast", act = 4, level = 51, area = "Journey's End", info = "Omniphobia",
+		points = 2, stat = pointStat },
+	{ id = "questAct 4Eye of HinekoraSilent Hall", act = 4, level = 51, area = "Eye of Hinekora", info = "Silent Hall",
+		node = 9654, stat = "5% increased Maximum Mana" },
+	{ id = "questAct 4Eye of HinekoraTribal Medicine", act = 4, level = 51, area = "Eye of Hinekora", info = "Tribal Medicine",
+		node = 61963, choice = {
+			"30% increased Global Armour, Evasion and Energy Shield",
+			"+15% of Armour also applies to Elemental Damage\n\tGain Deflection Rating equal to 12% of Evasion Rating\n\t12% faster start of Energy Shield Recharge",
+		} },
+	{ id = "questAct 4Halls Of The DeadTawhoa's Test", act = 4, level = 52, area = "Halls Of The Dead", info = "Tawhoa's Test",
+		node = 30762, choice = {
+			"+5 to Dexterity",
+			"+5% to Lightning Resistance",
+		} },
+	{ id = "questAct 4Halls Of The DeadTasalio's Test", act = 4, level = 52, area = "Halls Of The Dead", info = "Tasalio's Test",
+		node = 61559, choice = {
+			"+5 to Intelligence",
+			"+5% to Cold Resistance",
+		} },
+	{ id = "questAct 4Halls Of The DeadNgamahu's Test", act = 4, level = 52, area = "Halls Of The Dead", info = "Ngamahu's Test",
+		node = 7855, choice = {
+			"+5 to Strength",
+			"+5% to Fire Resistance",
+		} },
+	{ id = "questAct 4Trial Of The AncestorsHinekora", act = 4, level = 53, area = "Halls of the Dead", info = "Yama's Silver Coin",
+		points = 2, stat = pointStat },
+	{ id = "questAct 4Abandoned PrisonGoddess of Justice", act = 4, level = 51, area = "Abandoned Prison", info = "Goddess of Justice",
+		node = 64768, choice = {
+			"30% increased Life Recovery from Flasks",
+			"30% increased Mana Recovery from Flasks",
+		} },
+	{ id = "questInterlude 1WolvenholdOswin", act = 5, level = 56, area = "The Grand Arena", info = "Thrax",
+		points = 2, stat = pointStat },
+	{ id = "questInterlude 2Khari BazaarClearing The Way", act = 5, level = 59, area = "Den of Pleasure", info = "Armando",
+		points = 2, stat = pointStat },
+	{ id = "questInterlude 2Khari CrossingMolten Shrine", act = 5, level = 55, area = "The Cisterns", info = "Mysterious Vial",
+		node = 48343, stat = "5% increased maximum Life" },
+	{ id = "questInterlude 2QimahSeven Pillars", act = 5, level = 63, area = "Qimah", info = "Seven Pillars",
+		choice = {
+			"+5% to all Elemental Resistances",
+			"3% increased Movement Speed",
+			"15% increased Global Armour, Evasion and Energy Shield",
+			"20% increased Presence Area Of Effect",
+			"12% increased Cooldown Recovery Rate",
+			"+5 to all Attributes",
+			"5% increased Experience Gain\n\t-5% to all Elemental Resistances\n\t3% reduced Movement Speed\n\t15% reduced Global Armour, Evasion and Energy Shield\n\t20% reduced Presence Area Of Effect\n\t12% reduced Cooldown Recovery Rate\n\t5% reduced Attributes",
+		} },
+	{ id = "questInterlude 3Kriar VillageLythara", act = 5, level = 58, area = "Blighted Crypt", info = "Gemcrust Skull",
+		node = 55625, stat = "+40 to Spirit" },
+	{ id = "questInterlude 3Howling CavesAbominable Yeti", act = 6, level = 63, area = "Oriana's Dream", info = "Oriana",
+		points = 2, stat = pointStat },
+	{ id = "questEpilogKingsmarchSiege Of Oriath", act = 7, level = 65, area = "The Ziggurat Refuge", info = "Doryani",
+		points = 2, stat = pointStat },
+}, {}
+for _, reward in ipairs(campaign) do
+	reward.group = reward.info == "Seven Pillars" and "Legacy rewards" or reward.act == 7 and "Epilogue" or "Act " .. reward.act
+	rewardById[reward.id] = reward
+end
 
-local function campaignRewards()
-	local rewards, byId = {}, {}
-	for _, quest in ipairs(data.questRewards) do
-		local id = "quest" .. quest.Description .. quest.Area .. quest.Info
-		local moved = movedRewards[quest.Info]
-		local act = moved and moved[1] or quest.Act
-		local reward = {
-			id = id, act = act, area = moved and moved[2] or quest.Area,
-			info = moved and moved[3] or quest.Info, level = moved and moved[4] or quest.AreaLevel,
-			points = quest.questPoints, stat = quest.Stat, choice = quest.Options ~= nil,
-			group = quest.Info == "Seven Pillars" and "Legacy rewards" or act == 7 and "Epilogue" or "Act " .. act,
+-- Register the old controls for previews, older trees and choices with no native node.
+-- Use PoB's parser and only accept the known options from the save format.
+local configOptions = require("Modules.ConfigOptions")
+table.insert(configOptions, { section = "Quest Rewards", col = 3 })
+for _, reward in ipairs(campaign) do
+	if not reward.points then
+		local option = {
+			var = reward.id, label = reward.area, type = "check", tooltip = reward.info,
+			apply = function(value, mods)
+				local text = reward.stat
+				for _, choice in ipairs(reward.choice or {}) do
+					if choice == value then text = choice end
+				end
+				for line in (text or ""):gmatch("[^\r\n]+") do
+					local parsed, extra = modLib.parseMod(line:match("^%s*(.-)%s*$"))
+					if parsed and not extra then
+						for _, mod in ipairs(parsed) do
+							mods:AddMod(modLib.setSource(mod, "Quest:" .. reward.area))
+						end
+					end
+				end
+			end,
 		}
-		table.insert(rewards, reward)
-		byId[id] = reward
+		if reward.choice then
+			option.type, option.defaultIndex = "list", 1
+			option.list = { { label = "Nothing", val = "None" } }
+			for _, choice in ipairs(reward.choice) do
+				table.insert(option.list, { label = choice, val = choice })
+			end
+		end
+		table.insert(configOptions, option)
 	end
-	return rewards, byId
+end
+
+local function questNode(spec, reward)
+	local node = spec.nodes[reward.node]
+	if node and node.isQuestReward then return node end
+end
+
+local function setReward(spec, input, reward, value)
+	local node = questNode(spec, reward)
+	if not node then
+		input[reward.id] = value
+		return
+	end
+	if not value or value == "None" then
+		input[reward.id] = nil
+		if node.alloc then spec:DeallocNode(node) end
+		return
+	end
+	if reward.choice then
+		local option
+		for index, choice in ipairs(reward.choice) do
+			if choice == value then option = spec.tree.nodes[node.id].options[index] end
+		end
+		-- Preserve unrecognised old strings instead of granting the first choice.
+		if not option then return end
+		assert(spec:SwitchVariantNode(node.id, option.effectId))
+	end
+	input[reward.id] = nil
+	if not node.alloc then
+		local mode = spec.allocMode
+		spec.allocMode = 0
+		spec:AllocNode(node)
+		spec.allocMode = mode
+	end
 end
 
 local function confirmQuestPoints(input)
+	input.wraeforgeTreeRewards = true
 	input.atlasforgeQuestPointsConfigured = true
 	input.atlasforgeImportedQuestMinimum = nil
 end
@@ -124,7 +261,7 @@ end
 local function freshCampaign(input)
 	confirmQuestPoints(input)
 	input.resistancePenalty = 0
-	for _, reward in ipairs(campaignRewards()) do
+	for _, reward in ipairs(campaign) do
 		if not reward.choice then input[reward.id] = false end
 	end
 end
@@ -658,6 +795,37 @@ local function separateVariantSets()
 	end
 end
 
+local function migrateCampaign()
+	for _, variant in ipairs(variantList()) do
+		local spec = build.treeTab.specList[variant.tree]
+		local input = build.configTab.configSets[variant.config].input
+		-- 0.26 omitted checked stat rewards from XML. Only infer them for old
+		-- saves with quest history, never for a native tree or a new empty build.
+		local legacy = input.atlasforgeQuestPointsConfigured
+		for _, reward in ipairs(campaign) do
+			if reward.node and not reward.choice and input[reward.id] == false then legacy = true end
+		end
+		for _, node in pairs(spec.allocNodes) do
+			if node.isQuestReward then legacy = false; break end
+		end
+		legacy = legacy and not input.wraeforgeTreeRewards
+		for _, reward in ipairs(campaign) do
+			local value = input[reward.id]
+			if legacy and reward.node and not reward.choice and value == nil then value = true end
+			local node = questNode(spec, reward)
+			if node and node.alloc then
+				input[reward.id] = nil
+			elseif value and value ~= "None" then
+				setReward(spec, input, reward, value)
+			end
+		end
+		input.wraeforgeTreeRewards = true
+		spec:ResetUndo()
+	end
+	build.configTab:BuildModList()
+	recalculateSettled()
+end
+
 function af_load_xml(xmlText, name)
 	loadBuildFromXML(xmlText, name or "Imported build")
 	requireCalculated()
@@ -674,7 +842,7 @@ function af_load_xml(xmlText, name)
 		end
 	end
 	separateVariantSets()
-	settleSkills()
+	migrateCampaign()
 	captureImportedPoints()
 	build.skillsTab:ResetUndo()
 	build.itemsTab:ResetUndo()
@@ -1187,7 +1355,7 @@ end
 
 local function earnedQuestPoints()
 	local points = 0
-	for _, reward in ipairs(campaignRewards()) do
+	for _, reward in ipairs(campaign) do
 		if reward.points and build.configTab.input[reward.id] == true then points = points + reward.points end
 	end
 	return points
@@ -1208,7 +1376,7 @@ end
 local function suggestedCampaign(level, minimum)
 	if not minimum then return end
 	local match
-	for _, preset in ipairs(campaignPresets(campaignRewards(), level)) do
+	for _, preset in ipairs(campaignPresets(campaign, level)) do
 		if preset.level and preset.points >= minimum then
 			if match and preset.level > level then break end
 			match = preset.name
@@ -1750,7 +1918,7 @@ function af_configuration(owner)
 	local tab = (owner or build).configTab
 	local active = tab.activeConfigSetId
 	local sets, fields, modifiers = {}, {}, {}
-	local rewards, questFields = campaignRewards(), {}
+	local rewards, questFields = campaign, {}
 	for _, id in ipairs(tab.configSetOrderList) do
 		table.insert(sets, { id = id, title = tab.configSets[id].title or "Default" })
 	end
@@ -1784,6 +1952,17 @@ function af_configuration(owner)
 	local ordered = {}
 	for i, reward in ipairs(rewards) do
 		local field = questFields[reward.id]
+		local spec = (owner or build).spec
+		local node = questNode(spec, reward)
+		if node and field then
+			if reward.choice then
+				local override = spec.hashOverrides[node.id]
+				field.value = tostring(node.alloc and override and override.variantIndex + 1 or 1)
+			else
+				field.value = tostring(node.alloc == true)
+			end
+			field.changed = node.alloc == true
+		end
 		if reward.points then
 			local enabled = tab.input[reward.id] == true
 			field = { id = reward.id, section = "Quest Rewards", kind = "check", value = tostring(enabled),
@@ -1839,8 +2018,7 @@ end
 function af_configuration_preview(id, value)
 	requireCalculated()
 	local tab = build.configTab
-	local _, rewards = campaignRewards()
-	if rewards[id] and rewards[id].points then return {} end
+	if rewardById[id] and rewardById[id].points then return {} end
 	local calculate, base = build.calcsTab:GetMiscCalculator()
 	local active = tab.activeConfigSetId
 	local original = tab.configSets[active]
@@ -1856,7 +2034,8 @@ function af_configuration_preview(id, value)
 	tab.configSets[active], tab.input, tab.placeholder = preview, preview.input, preview.placeholder
 	local ok, output = pcall(function()
 		tab:BuildModList()
-		return calculate()
+		local node = rewardById[id] and questNode(build.spec, rewardById[id])
+		return calculate(node and node.alloc and { removeNodes = { [node] = true } } or nil)
 	end)
 	tab.configSets[active], tab.input, tab.placeholder = original, original.input, original.placeholder
 	tab.modList, tab.enemyModList, tab.enemyLevel, build.buildFlag = mods, enemyMods, level, flag
@@ -1873,14 +2052,13 @@ function af_edit_configuration(edit, owner)
 	local active = tab.activeConfigSetId
 	local groups = tab.configSets[active].customModsList
 	local action = edit.action
-	local _, rewards = campaignRewards()
 	if action == "applyCampaign" then
 		local level = tonumber(edit.level)
 		assert(not owner and (not level or level >= 1 and level <= 100), "Invalid campaign level")
 		local changes = {}
 		for id, value in pairs(edit.values) do
-			assert(rewards[id] or id == "resistancePenalty", "This preset contains an unavailable reward. Save a new preset.")
-			if rewards[id] and rewards[id].points then
+			assert(rewardById[id] or id == "resistancePenalty", "This preset contains an unavailable reward. Save a new preset.")
+			if rewardById[id] and rewardById[id].points then
 				assert(value == "true" or value == "false", "Invalid quest reward")
 				changes[id] = value == "true"
 			else
@@ -1888,15 +2066,19 @@ function af_edit_configuration(edit, owner)
 			end
 		end
 		for id, value in pairs(changes) do
-			if rewards[id] and rewards[id].points then confirmQuestPoints(tab.input) end
-			tab.input[id] = value
+			if rewardById[id] and rewardById[id].points then confirmQuestPoints(tab.input) end
+			if rewardById[id] then
+				setReward(build.spec, tab.input, rewardById[id], value)
+			else
+				tab.input[id] = value
+			end
 		end
 		tab.modFlag = true
 		configurePointBudget(build, nil)
 		tab:UpdateControls()
 		tab:BuildModList()
 		if level then build.controls.characterLevel:SetText(tostring(level), true) end
-	elseif action == "set" and rewards[edit.id] and rewards[edit.id].points then
+	elseif action == "set" and rewardById[edit.id] and rewardById[edit.id].points then
 		assert(edit.value == "true" or edit.value == "false", "Invalid quest reward")
 		if not owner then assert(not build.savers.AtlasforgePointBudget, "Switch from manual totals to quest rewards first.") end
 		confirmQuestPoints(tab.input)
@@ -1910,6 +2092,10 @@ function af_edit_configuration(edit, owner)
 		end
 		configurePointBudget(owner or build, edit.budget)
 		return
+	elseif action == "set" and rewardById[edit.id] then
+		setReward((owner or build).spec, tab.input, rewardById[edit.id], configValue(edit.id, edit.value))
+		tab.modFlag = true
+		tab:BuildModList()
 	elseif action == "set" then
 		local value, choice = prepareConfigValue(tab.varControls, edit.id, edit.value)
 		local control = tab.varControls[edit.id]
