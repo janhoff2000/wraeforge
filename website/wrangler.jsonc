@@ -3,6 +3,8 @@
   "name": "wraeforge-website",
   "compatibility_date": "2026-12-16",
   "main": "./download.ts",
+  "vars": { "POSTHOG_HOST": "https://eu.i.posthog.com" },
+  "triggers": { "crons": ["10 * * * *"] },
   "previews": {},
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/download"] }
 }
