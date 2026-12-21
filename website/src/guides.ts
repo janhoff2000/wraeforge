@@ -1,6 +1,9 @@
 export const siteName = "Wraeforge for PoE2";
 export const repo = "https://github.com/janhoff2000/wraeforge";
 
+export const characterImport =
+  "In Path of Building, open Import/Export Build and select your character. Import “Passive Tree and Jewels” and “Items and Skills”, then save the build. In Wraeforge, choose Open build and select the saved file.";
+
 export const guides = [
   {
     path: "/poe2-compare-drops/",
@@ -143,8 +146,8 @@ export const guides = [
     alt: "Wraeforge overview of a Duelist’s equipment, skills, key passives and character stats",
     steps: [
       [
-        "Bring your existing build",
-        "Wraeforge includes the Path of Building Community engine for Path of Exile 2. You can install Wraeforge on 64-bit Windows without a separate PoB installation. Choose Open build and select your save, paste a code or import a link.",
+        "Open your character or an existing build",
+        `Wraeforge currently has limited access to the Path of Exile 2 API, so we recommend importing your character through Path of Building for PoE2. ${characterImport} Already have a PoB save, code or link? Open it directly in Wraeforge without installing PoB.`,
       ],
       [
         "Try an upgrade safely",

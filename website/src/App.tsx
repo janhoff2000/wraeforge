@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { HStack, VStack } from "@/components/ui/layout";
 import { Text } from "@/components/ui/text";
 
-import { guides, repo, siteName, type Guide } from "./guides";
+import { characterImport, guides, repo, siteName, type Guide } from "./guides";
 const download = "/download";
 const screens = [
   {
@@ -95,12 +95,26 @@ const questions = [
     "Yes. Open AI assistants in Wraeforge and connect a compatible client to the included MCP server. Ask it to compare upgrades for your saved character. The Path of Building engine calculates the stats. You can also use the planner without an AI assistant.",
   ],
   [
+    "How do I import my PoE2 character?",
+    <>
+      Wraeforge can’t import characters directly from your account because access to the Path of
+      Exile 2 API is currently limited. We recommend downloading{" "}
+      <a
+        className="underline"
+        href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/latest"
+      >
+        Path of Building for PoE2
+      </a>{" "}
+      first. {characterImport}
+    </>,
+  ],
+  [
     "Can I use my Path of Building builds?",
     "Yes. Open a PoB save, paste a build code or import a link. Wraeforge saves your edits separately so your original PoB file stays intact.",
   ],
   [
     "Do I need to install Path of Building?",
-    "No. The Windows installer includes the Path of Building Community engine for PoE 2. Wraeforge uses it to calculate your character stats.",
+    "Only if you want to follow the character import steps above. Wraeforge includes the Path of Building Community engine, so you can open existing builds and calculate stats without installing Path of Building separately.",
   ],
   [
     "How do I install Wraeforge?",
@@ -114,7 +128,7 @@ const questions = [
 
 const foldDuration = 320;
 
-function Question({ question, answer }: { question: string; answer: string }) {
+function Question({ question, answer }: { question: string; answer: React.ReactNode }) {
   const panel = useRef<HTMLDetailsElement>(null);
   const content = useRef<HTMLElement>(null);
   const transition = useRef<Animation | null>(null);
