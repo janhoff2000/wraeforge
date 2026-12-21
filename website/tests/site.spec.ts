@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { installerUrl } from "../download";
+import { supportLinks } from "../src/guides";
 
 test("a late font cannot resize the headline or download links", async ({ page }) => {
   let releaseFont!: () => void;
@@ -259,4 +260,32 @@ test("FAQ answers fold open and closed, respecting reduced motion", async ({ pag
   await panel.locator("summary").click();
   await expect(answer).toBeVisible();
   expect(await answer.evaluate((el) => el.getAnimations().length)).toBe(0);
+});
+
+test("support links appear only when tip pages are live", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#support");
+  await expect(section).toHaveCount(supportLinks.length ? 1 : 0);
+  await expect(page.locator('footer a[href="/#support"]')).toHaveCount(supportLinks.length ? 1 : 0);
+  for (const { label, href } of supportLinks)
+    await expect(section.getByRole("link", { name: label })).toHaveAttribute("href", href);
+});
+
+test("every page links to the Impressum and privacy policy", async ({ page }, info) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  for (const start of ["/", "/poe2-trade-search/", "/privacy/"]) {
+    await page.goto(start);
+    await page.locator("footer").getByRole("link", { name: "Impressum" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Impressum");
+  }
+  for (const text of ["Bahnhofstraße 47", "48143 Münster", "me@jandavidhoffmann.com"])
+    await expect(page.locator("article").getByText(text).first()).toBeVisible();
+  await page.screenshot({ path: info.outputPath("impressum.png"), fullPage: true });
+  await page.locator("footer").getByRole("link", { name: "Privacy" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Privacy policy");
+  await expect(page.getByRole("heading", { name: "Datenschutzerklärung" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath("privacy.png"), fullPage: true });
+  expect(errors).toEqual([]);
 });

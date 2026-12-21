@@ -1,6 +1,9 @@
 export const siteName = "Wraeforge for PoE2";
 export const repo = "https://github.com/janhoff2000/wraeforge";
 
+/** Live tip pages. The support section and footer link appear once this has an entry. */
+export const supportLinks: readonly { label: string; href: string }[] = [];
+
 export const guides = [
   {
     path: "/poe2-compare-drops/",

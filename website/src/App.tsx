@@ -20,7 +20,8 @@ import { Button } from "@/components/ui/button";
 import { HStack, VStack } from "@/components/ui/layout";
 import { Text } from "@/components/ui/text";
 
-import { guides, repo, siteName, type Guide } from "./guides";
+import { guides, repo, siteName, supportLinks, type Guide } from "./guides";
+import { LegalPage, type Legal } from "./legal";
 const download = "/download";
 const screens = [
   {
@@ -342,7 +343,27 @@ function GuideLinks({ current }: { current: Guide | undefined }) {
   );
 }
 
-export function App({ guide }: { guide: Guide | undefined }) {
+function Support() {
+  return (
+    <VStack as="section" className="wrap guides" id="support" gap="lg">
+      <Text as="h2">Support Wraeforge</Text>
+      <Text>
+        Wraeforge is free, and every feature stays available whether you tip or not. If it helped
+        with your build, you can support its development.
+      </Text>
+      <VStack>
+        {supportLinks.map(({ label, href }) => (
+          <a key={href} href={href}>
+            {label}
+            <ArrowUpRight size={18} />
+          </a>
+        ))}
+      </VStack>
+    </VStack>
+  );
+}
+
+export function App({ guide, legal }: { guide?: Guide | undefined; legal?: Legal | undefined }) {
   return (
     <VStack id="top">
       <HStack as="header" className="wrap mast" justify="between">
@@ -362,7 +383,9 @@ export function App({ guide }: { guide: Guide | undefined }) {
         </HStack>
       </HStack>
       <VStack as="main">
-        {guide ? (
+        {legal ? (
+          <LegalPage page={legal} />
+        ) : guide ? (
           <GuidePage guide={guide} />
         ) : (
           <>
@@ -392,8 +415,8 @@ export function App({ guide }: { guide: Guide | undefined }) {
             <Tour />
           </>
         )}
-        <GuideLinks current={guide} />
-        {!guide && (
+        {!legal && <GuideLinks current={guide} />}
+        {!guide && !legal && (
           <VStack as="section" className="wrap faq" id="faq">
             <Text as="h2">Frequently asked questions</Text>
             <VStack>
@@ -403,6 +426,7 @@ export function App({ guide }: { guide: Guide | undefined }) {
             </VStack>
           </VStack>
         )}
+        {!guide && !legal && supportLinks.length > 0 && <Support />}
       </VStack>
       <HStack as="footer" className="wrap foot" justify="between" wrap gap="lg">
         <VStack gap="md">
@@ -413,11 +437,14 @@ export function App({ guide }: { guide: Guide | undefined }) {
           </Text>
         </VStack>
         <HStack gap="lg" wrap>
+          {supportLinks.length > 0 && <a href="/#support">Support</a>}
           <a href={repo + "/releases"}>Releases</a>
           <a href={repo + "/issues"}>Issues</a>
           <a href={repo + "/blob/dev/CONTRIBUTING.md"}>
             Contribute <ArrowRight size={15} />
           </a>
+          <a href="/impressum/">Impressum</a>
+          <a href="/privacy/">Privacy</a>
         </HStack>
       </HStack>
     </VStack>
