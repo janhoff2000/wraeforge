@@ -803,7 +803,8 @@ local function migrateCampaign()
 		-- saves with quest history, never for a native tree or a new empty build.
 		local legacy = input.atlasforgeQuestPointsConfigured
 		for _, reward in ipairs(campaign) do
-			if reward.node and not reward.choice and input[reward.id] == false then legacy = true end
+			local value = input[reward.id]
+			if (reward.node and value == false) or (reward.choice and value and value ~= "None") then legacy = true end
 		end
 		for _, node in pairs(spec.allocNodes) do
 			if node.isQuestReward then legacy = false; break end
