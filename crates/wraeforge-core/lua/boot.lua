@@ -41,8 +41,15 @@ GetTime = __af_get_time
 GetUserPath = function() return __af_user_path end
 
 -- PoB lays out the passive tree's textured links from image sizes, and the stub reports every
--- image as 1x1. Read the real size from the PNG or WebP header instead; nothing is decoded.
+-- image as 1x1. Read image headers without decoding pixels.
+local ddsHeaders = {}
+function treeSheetInfo(path)
+	if not ddsHeaders[path] then ddsHeaders[path] = { __af_dds_info(path) } end
+	return unpack(ddsHeaders[path])
+end
+
 local function imageSize(path)
+	if path:match("%.dds%.zst$") then return treeSheetInfo(path) end
 	local file = io.open(path, "rb")
 	if not file then
 		return 0, 0

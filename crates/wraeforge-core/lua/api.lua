@@ -1342,6 +1342,25 @@ function af_tree(other, latest)
 			end
 		end
 	end
+	-- The desktop protocol packs DDS array layers into a row-major PNG sheet.
+	-- Disabled icons share names with the full-colour icons the renderer tints.
+	for sheet, entries in pairs(tree.ddsCoords or {}) do
+		local width, height, layers, cols, rows = treeSheetInfo("TreeData/" .. tree.treeVersion .. "/" .. sheet)
+		for name, coords in pairs(entries) do
+			if not result.sprites[name] or sheet:match("^skills_") then
+				local x, y, w, h, layer = 0, 0, width, height, coords
+				if type(coords) == "table" then x, y, w, h, layer = unpack(coords) end
+				assert(layer >= 1 and layer <= layers and x >= 0 and y >= 0 and w > 0 and h > 0
+					and x + w <= width and y + h <= height, "Invalid DDS region: " .. name)
+				local col, row = (layer - 1) % cols, math.floor((layer - 1) / cols)
+				result.sprites[name] = {
+					file = sheet, w = w, h = h,
+					u0 = (col + x / width) / cols, v0 = (row + y / height) / rows,
+					u1 = (col + (x + w) / width) / cols, v1 = (row + (y + h) / height) / rows,
+				}
+			end
+		end
+	end
 	for name, asset in pairs(tree.assets or { }) do
 		if type(asset[1]) == "string" then
 			result.images[name] = asset[1]

@@ -28,10 +28,11 @@ export default mergeConfig(base, defineConfig({
         }
         // Only serve the same public artwork directories and formats as the desktop protocol.
         const art = /^(TreeData|Assets|gem-icon)\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*\.(png|webp)$/;
-        if (!path || (path !== "layout.json" && !art.test(path))) return next();
-        const root = path === "layout.json" || path.startsWith("gem-icon/") ? cache : pob;
+        const sheet = path && /^TreeData\/[\w-]+\/[\w-]+\.dds\.zst$/.test(path);
+        if (!path || (path !== "layout.json" && !sheet && !art.test(path))) return next();
+        const root = sheet || path === "layout.json" || path.startsWith("gem-icon/") ? cache : pob;
         res.setHeader("Content-Type", path.endsWith(".json") ? "application/json" :
-          path.endsWith(".png") ? "image/png" : "image/webp");
+          sheet || path.endsWith(".png") ? "image/png" : "image/webp");
         createReadStream(resolve(root, path)).on("error", () => res.writeHead(404).end()).pipe(res);
       });
     },

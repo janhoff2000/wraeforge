@@ -1,17 +1,16 @@
-//! PoB's skill icons and gem tooltip backgrounds, as PNGs the page can show. PoB ships them as
-//! zstd-compressed DDS texture arrays (`Data/Skills/gem-icons_*.dds.zst` and
-//! `gem-backgrounds_*.dds.zst`), one picture per array layer.
+//! PNGs for the tree, skill icons and tooltip backgrounds. PoB ships them as
+//! zstd-compressed DDS texture arrays, one picture per array layer.
 
 use std::collections::HashMap;
 use std::io::Read;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
+use wraeforge_core::dds::{Header, HEADER_BYTES as DDS_HEADER_BYTES};
 
 const DXGI_R8G8B8A8_UNORM: u32 = 28;
 const DXGI_BC1_UNORM: u32 = 71;
 const DXGI_BC7_UNORM: u32 = 98;
 const DXGI_BC7_UNORM_SRGB: u32 = 99;
-const DDS_HEADER_BYTES: usize = 148;
 
 type Png = Arc<Vec<u8>>;
 
@@ -39,11 +38,9 @@ fn lock<T>(cache: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 struct Atlas {
-    width: usize,
-    height: usize,
+    header: Header,
     format: u32,
     mips: usize,
-    layers: usize,
     pixels: Vec<u8>,
 }
 
@@ -61,7 +58,7 @@ pub fn png(pob_src: &Path, atlas: &str, layer: usize) -> Result<Vec<u8>, IconErr
         background_layer(pob_src, atlas, index)?
     } else {
         let atlas = load(pob_src, atlas)?;
-        (atlas.layer_rgba(index)?, atlas.width, atlas.height)
+        (atlas.layer_rgba(index)?, atlas.header.width, atlas.header.height)
     };
     let png = encode_png(&rgba, width, height)?;
     lock(pngs).insert(key, Arc::new(png.clone()));
@@ -105,13 +102,55 @@ fn background_layer(pob_src: &Path, name: &str, layer: usize) -> Result<(Vec<u8>
     let mut header = vec![0u8; DDS_HEADER_BYTES];
     stream.read_exact(&mut header)?;
     let atlas = parse_dds(&header)?;
-    if layer >= atlas.layers {
+    if layer >= atlas.header.layers {
         return Err(IconError::NotFound);
     }
     std::io::copy(&mut (&mut stream).take((layer * atlas.layer_stride()) as u64), &mut std::io::sink())?;
-    let mut data = vec![0u8; atlas.mip_bytes(atlas.width, atlas.height)];
+    let mut data = vec![0u8; atlas.mip_bytes(atlas.header.width, atlas.header.height)];
     stream.read_exact(&mut data)?;
-    Ok((atlas.decode(&data)?, atlas.width, atlas.height))
+    Ok((atlas.decode(&data, atlas.header.width, atlas.header.height)?, atlas.header.width, atlas.header.height))
+}
+
+/// Pack one DDS array into the grid used by the tree layout. Stream the mip chains
+/// so even the large portrait array only needs one decoded layer at a time.
+pub fn tree_png(path: &Path) -> Result<Vec<u8>, IconError> {
+    let file = std::fs::File::open(path).map_err(|err| match err.kind() {
+        std::io::ErrorKind::NotFound => IconError::NotFound,
+        _ => err.into(),
+    })?;
+    let mut stream = zstd::Decoder::new(file)?;
+    let mut header = [0; DDS_HEADER_BYTES];
+    stream.read_exact(&mut header)?;
+    let atlas = parse_dds(&header)?;
+    let (cols, rows) = atlas.header.grid();
+    // Choose a shipped mip that fits a 4096px WebGL texture. Normalised UVs
+    // stay the same at every resolution.
+    let mut skip = 0;
+    let (mut w, mut h) = (atlas.header.width, atlas.header.height);
+    let mut mip = 0;
+    while w * cols > 4096 || h * rows > 4096 {
+        mip += 1;
+        if mip >= atlas.mips {
+            return Err(broken("tree sheet exceeds texture size"));
+        }
+        skip += atlas.mip_bytes(w, h);
+        w = (w / 2).max(1);
+        h = (h / 2).max(1);
+    }
+    let (width, height) = (cols * w, rows * h);
+    let mut sheet = vec![0; width * height * 4];
+    let mut layer = vec![0; atlas.layer_stride()];
+    for index in 0..atlas.header.layers {
+        stream.read_exact(&mut layer)?;
+        let rgba = atlas.decode(&layer[skip..skip + atlas.mip_bytes(w, h)], w, h)?;
+        let x = index % cols * w;
+        let y = index / cols * h;
+        for (row, pixels) in rgba.chunks_exact(w * 4).enumerate() {
+            let start = ((y + row) * width + x) * 4;
+            sheet[start..start + pixels.len()].copy_from_slice(pixels);
+        }
+    }
+    encode_png(&sheet, width, height)
 }
 
 /// Reads a DDS file with a DX10 header, the only kind PoB's skill atlases use.
@@ -119,15 +158,10 @@ fn parse_dds(bytes: &[u8]) -> Result<Atlas, IconError> {
     let u32_at = |offset: usize| {
         bytes.get(offset..offset + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])).ok_or_else(|| broken("DDS header is cut short"))
     };
-    if bytes.get(0..4) != Some(b"DDS ") || bytes.get(84..88) != Some(b"DX10") {
-        return Err(broken("not a DDS file with a DX10 header"));
-    }
     let atlas = Atlas {
-        height: u32_at(12)? as usize,
-        width: u32_at(16)? as usize,
+        header: Header::parse(bytes)?,
         mips: (u32_at(28)? as usize).max(1),
         format: u32_at(128)?,
-        layers: (u32_at(140)? as usize).max(1),
         pixels: bytes.get(DDS_HEADER_BYTES..).unwrap_or_default().to_vec(),
     };
     if !matches!(atlas.format, DXGI_BC1_UNORM | DXGI_BC7_UNORM | DXGI_BC7_UNORM_SRGB | DXGI_R8G8B8A8_UNORM) {
@@ -148,17 +182,17 @@ impl Atlas {
     /// The bytes of one layer: each layer holds its whole mip chain.
     fn layer_stride(&self) -> usize {
         (0..self.mips)
-            .map(|mip| self.mip_bytes((self.width >> mip).max(1), (self.height >> mip).max(1)))
+            .map(|mip| self.mip_bytes((self.header.width >> mip).max(1), (self.header.height >> mip).max(1)))
             .sum()
     }
 
-    /// A layer's top mip level as RGBA.
-    fn decode(&self, data: &[u8]) -> Result<Vec<u8>, IconError> {
+    /// One mip level as RGBA.
+    fn decode(&self, data: &[u8], width: usize, height: usize) -> Result<Vec<u8>, IconError> {
         Ok(match self.format {
-            DXGI_BC1_UNORM => decode_bc1(data, self.width, self.height),
+            DXGI_BC1_UNORM => decode_bc1(data, width, height),
             DXGI_BC7_UNORM | DXGI_BC7_UNORM_SRGB => {
-                let mut pixels = vec![0u32; self.width * self.height];
-                texture2ddecoder::decode_bc7(data, self.width, self.height, &mut pixels)?;
+                let mut pixels = vec![0u32; width * height];
+                texture2ddecoder::decode_bc7(data, width, height, &mut pixels)?;
                 pixels
                     .iter()
                     .flat_map(|pixel| {
@@ -172,12 +206,12 @@ impl Atlas {
     }
 
     fn layer_rgba(&self, layer: usize) -> Result<Vec<u8>, IconError> {
-        if layer >= self.layers {
+        if layer >= self.header.layers {
             return Err(IconError::NotFound);
         }
         let start = layer * self.layer_stride();
-        let data = self.pixels.get(start..start + self.mip_bytes(self.width, self.height)).ok_or_else(|| broken("atlas is shorter than its header says"))?;
-        self.decode(data)
+        let data = self.pixels.get(start..start + self.mip_bytes(self.header.width, self.header.height)).ok_or_else(|| broken("atlas is shorter than its header says"))?;
+        self.decode(data, self.header.width, self.header.height)
     }
 }
 
@@ -243,14 +277,33 @@ mod tests {
     }
 
     #[test]
+    fn tree_sheet_preserves_the_pixels_of_each_array_layer() {
+        let path = pob_src().join("TreeData/1_0/skills_64_64_BC1.dds.zst");
+        let atlas = parse_dds(&zstd::decode_all(std::fs::File::open(&path).unwrap()).unwrap()).unwrap();
+        let bytes = tree_png(&path).unwrap();
+        let mut reader = png::Decoder::new(std::io::Cursor::new(bytes)).read_info().unwrap();
+        let mut pixels = vec![0; reader.output_buffer_size().unwrap()];
+        let info = reader.next_frame(&mut pixels).unwrap();
+        assert_eq!((info.width, info.height), (15 * 64, 14 * 64));
+        // Check row wrapping and the last partially filled row.
+        for index in [0, 14, 15, 186, 198] {
+            let layer = atlas.layer_rgba(index).unwrap();
+            for (y, row) in layer.chunks_exact(64 * 4).enumerate() {
+                let start = ((index / 15 * 64 + y) * info.width as usize + index % 15 * 64) * 4;
+                assert_eq!(&pixels[start..start + row.len()], row);
+            }
+        }
+    }
+
+    #[test]
     fn decodes_skill_icons_from_pobs_atlas() {
         let atlas = load(&pob_src(), "gem-icons_64_64_BC1.dds.zst").expect("PoB ships the icon atlas");
-        assert_eq!((atlas.width, atlas.height, atlas.format), (64, 64, DXGI_BC1_UNORM));
+        assert_eq!((atlas.header.width, atlas.header.height, atlas.format), (64, 64, DXGI_BC1_UNORM));
         let rgba = atlas.layer_rgba(215).expect("a layer");
         assert_eq!(rgba.len(), 64 * 64 * 4);
         let colours: std::collections::HashSet<&[u8]> = rgba.chunks(4).collect();
         assert!(colours.len() > 50, "an icon, not a flat colour: {} colours", colours.len());
-        assert_eq!(atlas.layer_rgba(atlas.layers).err(), Some(IconError::NotFound));
+        assert_eq!(atlas.layer_rgba(atlas.header.layers).err(), Some(IconError::NotFound));
 
         let icon = png(&pob_src(), "gem-icons_64_64_BC1.dds.zst", 216).expect("png");
         assert_eq!(&icon[1..4], b"PNG");
