@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { App } from "./App";
+import { legalPages, type Legal } from "./legal";
 import { guides, repo, siteName, type Guide } from "./guides";
 
 const origin = "https://wraeforge.jandavidhoffmann.com";
@@ -37,11 +38,10 @@ const structuredData = {
   ],
 };
 
-function Metadata({ guide, url }: { guide: Guide | undefined; url: string }) {
-  const title = guide
-    ? guide.title + " | Wraeforge"
-    : siteName + " — Free Build Planner & Optimizer";
-  const summary = guide?.description ?? description;
+function Metadata({ page, url }: { page: Guide | Legal | undefined; url: string }) {
+  const guide = page && "image" in page ? page : undefined;
+  const title = page ? page.title + " | Wraeforge" : siteName + " — Free Build Planner & Optimizer";
+  const summary = page?.description ?? description;
   const image = origin + (guide?.image ?? "/home.webp");
   const alt = guide?.alt ?? "Wraeforge build overview with gear, skills and character stats";
   return (
@@ -61,7 +61,7 @@ function Metadata({ guide, url }: { guide: Guide | undefined; url: string }) {
       <meta name="twitter:description" content={summary} />
       <meta name="twitter:image" content={image} />
       <meta name="twitter:image:alt" content={alt} />
-      {!guide && (
+      {!page && (
         <>
           <link rel="preload" href="/moonrise.webp" as="image" />
           <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
@@ -76,12 +76,16 @@ const shell = '<div id="root"></div>';
 const title = "<title>Wraeforge</title>";
 if (!html.includes(shell) || !html.includes(title)) throw new Error("Missing prerender template");
 const urls = [];
-for (const guide of [undefined, ...guides]) {
-  const path = guide?.path ?? "/";
+const pages: { path: string; guide?: Guide; legal?: Legal }[] = [
+  { path: "/" },
+  ...guides.map((guide) => ({ path: guide.path, guide })),
+  ...legalPages.map((legal) => ({ path: legal.path, legal })),
+];
+for (const { path, guide, legal } of pages) {
   const url = origin + path;
-  urls.push(url);
-  const head = renderToStaticMarkup(<Metadata guide={guide} url={url} />);
-  const body = renderToString(<App guide={guide} />);
+  if (!legal) urls.push(url);
+  const head = renderToStaticMarkup(<Metadata page={guide ?? legal} url={url} />);
+  const body = renderToString(<App guide={guide} legal={legal} />);
   await mkdir("dist" + path, { recursive: true });
   await writeFile(
     "dist" + path + "index.html",

@@ -20,7 +20,8 @@ import { Button } from "@/components/ui/button";
 import { HStack, VStack } from "@/components/ui/layout";
 import { Text } from "@/components/ui/text";
 
-import { guides, repo, siteName, type Guide } from "./guides";
+import { guides, kofi, repo, siteName, type Guide } from "./guides";
+import { LegalPage, type Legal } from "./legal";
 const download = "/download";
 const screens = [
   {
@@ -342,7 +343,38 @@ function GuideLinks({ current }: { current: Guide | undefined }) {
   );
 }
 
-export function App({ guide }: { guide: Guide | undefined }) {
+function Support() {
+  const [open, setOpen] = useState(false);
+  return (
+    <VStack as="section" className="wrap guides support" id="support" gap="lg" align="start">
+      <Text as="h2">Support Wraeforge</Text>
+      <Text>
+        Wraeforge is free, and every feature stays available whether you tip or not. If it helped
+        with your build, you can support its development.
+      </Text>
+      {open ? (
+        <iframe
+          title="Tip on Ko-fi"
+          src={kofi + "/?hidefeed=true&widget=true&embed=true&preview=true"}
+        />
+      ) : (
+        <Button size="lg" className="primary" onClick={() => setOpen(true)}>
+          Leave a tip
+        </Button>
+      )}
+      <Text>
+        The tip panel loads from Ko-fi when you open it. Ko-fi then receives your IP address and may
+        set cookies. More in the <a href="/privacy/">privacy policy</a>. You can also{" "}
+        <a href={kofi} target="_blank" rel="noreferrer">
+          open the Ko-fi page
+        </a>
+        .
+      </Text>
+    </VStack>
+  );
+}
+
+export function App({ guide, legal }: { guide?: Guide | undefined; legal?: Legal | undefined }) {
   return (
     <VStack id="top">
       <HStack as="header" className="wrap mast" justify="between">
@@ -362,7 +394,9 @@ export function App({ guide }: { guide: Guide | undefined }) {
         </HStack>
       </HStack>
       <VStack as="main">
-        {guide ? (
+        {legal ? (
+          <LegalPage page={legal} />
+        ) : guide ? (
           <GuidePage guide={guide} />
         ) : (
           <>
@@ -392,8 +426,8 @@ export function App({ guide }: { guide: Guide | undefined }) {
             <Tour />
           </>
         )}
-        <GuideLinks current={guide} />
-        {!guide && (
+        {!legal && <GuideLinks current={guide} />}
+        {!guide && !legal && (
           <VStack as="section" className="wrap faq" id="faq">
             <Text as="h2">Frequently asked questions</Text>
             <VStack>
@@ -403,6 +437,7 @@ export function App({ guide }: { guide: Guide | undefined }) {
             </VStack>
           </VStack>
         )}
+        {!guide && !legal && <Support />}
       </VStack>
       <HStack as="footer" className="wrap foot" justify="between" wrap gap="lg">
         <VStack gap="md">
@@ -413,11 +448,14 @@ export function App({ guide }: { guide: Guide | undefined }) {
           </Text>
         </VStack>
         <HStack gap="lg" wrap>
+          <a href="/#support">Support</a>
           <a href={repo + "/releases"}>Releases</a>
           <a href={repo + "/issues"}>Issues</a>
           <a href={repo + "/blob/dev/CONTRIBUTING.md"}>
             Contribute <ArrowRight size={15} />
           </a>
+          <a href="/impressum/">Impressum</a>
+          <a href="/privacy/">Privacy</a>
         </HStack>
       </HStack>
     </VStack>

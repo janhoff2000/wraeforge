@@ -619,7 +619,7 @@ dialog .previous {
   max-width: 70ch;
   text-wrap: pretty;
 }
-.guides a {
+.guides:not(.support) a {
   justify-content: space-between;
   padding-block: 18px;
   border-top: 1px solid #ffffff1c;
@@ -645,4 +645,28 @@ dialog .previous {
 .walkthrough img {
   border-radius: 12px;
   border: 1px solid #ffffff24;
+}
+.legal h1,
+.legal h2:not(.type-title-3) {
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 555;
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+.legal p a,
+.support p a {
+  display: inline;
+  color: #aeb6ff;
+}
+.legal p {
+  white-space: pre-line;
+}
+.support iframe {
+  width: 100%;
+  max-width: 480px;
+  height: 712px;
+  border: 0;
+  border-radius: 12px;
+  background: #f9f9f9;
 }
