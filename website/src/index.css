@@ -665,7 +665,8 @@ dialog .previous {
   width: 100%;
   max-width: 480px;
   height: 712px;
+  padding-top: 32px;
   border: 0;
   border-radius: 12px;
-  background: #f9f9f9;
+  background: #fbfbfb;
 }
