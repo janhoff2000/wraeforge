@@ -4,6 +4,8 @@ export const repo = "https://github.com/janhoff2000/wraeforge";
 export const characterImport =
   "In Path of Building, open Import/Export Build and select your character. Import “Passive Tree and Jewels” and “Items and Skills”, then save the build. In Wraeforge, choose Open build and select the saved file.";
 
+export const kofi = "https://ko-fi.com/janhoffmann";
+
 export const guides = [
   {
     path: "/poe2-compare-drops/",

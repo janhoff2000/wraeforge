@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { installerUrl } from "../download";
+import { kofi } from "../src/guides";
 
 test("a late font cannot resize the headline or download links", async ({ page }) => {
   let releaseFont!: () => void;
@@ -259,4 +260,42 @@ test("FAQ answers fold open and closed, respecting reduced motion", async ({ pag
   await panel.locator("summary").click();
   await expect(answer).toBeVisible();
   expect(await answer.evaluate((el) => el.getAnimations().length)).toBe(0);
+});
+
+test("the Ko-fi panel loads only after a click", async ({ page }, info) => {
+  const requests: string[] = [];
+  await page.route("https://ko-fi.com/**", (route) => {
+    requests.push(route.request().url());
+    return route.fulfill({ contentType: "text/html", body: "<h1>Ko-fi panel</h1>" });
+  });
+  await page.goto("/privacy/");
+  await page.locator("footer").getByRole("link", { name: "Support" }).click();
+  const section = page.locator("#support");
+  await section.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("support-closed.png") });
+  await expect(section.locator("iframe")).toHaveCount(0);
+  expect(requests).toEqual([]);
+  await section.getByRole("button", { name: "Leave a tip via Ko-fi" }).click();
+  await expect(section.frameLocator("iframe").getByText("Ko-fi panel")).toBeVisible();
+  expect(requests).toEqual([kofi + "/?hidefeed=true&widget=true&embed=true&preview=true"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await section.screenshot({ path: info.outputPath("support-open.png") });
+});
+
+test("every page links to the Impressum and privacy policy", async ({ page }, info) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  for (const start of ["/", "/poe2-trade-search/", "/privacy/"]) {
+    await page.goto(start);
+    await page.locator("footer").getByRole("link", { name: "Impressum" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Legal notice (Impressum)");
+  }
+  for (const text of ["Bahnhofstraße 47", "48143 Münster", "me@jandavidhoffmann.com"])
+    await expect(page.locator("article").getByText(text).first()).toBeVisible();
+  await page.screenshot({ path: info.outputPath("impressum.png"), fullPage: true });
+  await page.locator("footer").getByRole("link", { name: "Privacy" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Privacy policy");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath("privacy.png"), fullPage: true });
+  expect(errors).toEqual([]);
 });

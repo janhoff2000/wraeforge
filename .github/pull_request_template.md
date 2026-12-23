@@ -2,7 +2,8 @@
 
 ## What changed and why
 
-<!-- Link related issues, for example "Closes #123". -->
+<!-- Describe the problem and link any related issue or design discussion.
+The maintainer may adapt or decline the change. See CONTRIBUTING.md for details. -->
 
 ## How to verify
 

@@ -354,10 +354,10 @@ test("Empty weapon advice previews bases without equipping them", async ({ page 
   await expect(dialog.getByRole("button", { name: "Help for equipped item" })).toHaveCount(0);
   await capture(page, "empty-advice");
   await dialog.getByRole("button", { name: "Help for optimization goal" }).hover();
-  await expect(page.getByRole("tooltip")).toContainText("Choose a single stat");
+  await expect(page.getByRole("tooltip", { name: "Choose a single stat" })).toBeVisible();
   const baseHelp = dialog.getByRole("button", { name: "Help for preview base" });
   await baseHelp.hover();
-  await expect(page.getByRole("tooltip")).toContainText("Automatic picks a sample base");
+  await expect(page.getByRole("tooltip", { name: "Automatic picks a sample base" })).toBeVisible();
   await capture(page, "preview-base-help");
   await baseHelp.click();
   await expect(page.getByRole("dialog").filter({ hasText: "Automatic picks a sample base" }).last()).toBeVisible();

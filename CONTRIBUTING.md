@@ -1,9 +1,22 @@
 # Contributing to Wraeforge
 
-You can help by reproducing a bug, testing a fix, improving the docs, or sending a patch.
+Bug reports, feature ideas, docs improvements and pull requests are welcome.
 Search [existing issues](https://github.com/janhoff2000/wraeforge/issues) first.
-For a larger change, describe the problem in a [feature request](https://github.com/janhoff2000/wraeforge/issues/new/choose)
-so we can discuss the approach before you spend time implementing it.
+If someone has reported the same problem, add your example or reproduction steps there.
+
+## How decisions are made
+
+I decide which features ship, how Wraeforge looks and works, and how the code fits
+together. I plan releases separately, so an open issue doesn't mean a change is scheduled.
+
+For a new feature, a visual redesign or a large refactor, start with a
+[feature request](https://github.com/janhoff2000/wraeforge/issues/new/choose).
+Describe what you're trying to do and where you get stuck. Discussing the idea first
+can save you work. For a small fix, feel free to open a pull request directly.
+
+I may merge a pull request as submitted, ask for changes, adapt all or part of it,
+solve the problem another way, or decline it. Even when a change passes every check,
+I may decide it doesn't fit Wraeforge. A clear example of the problem is useful either way.
 
 ## Report a problem
 

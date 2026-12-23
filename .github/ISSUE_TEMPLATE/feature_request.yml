@@ -3,7 +3,11 @@ description: Suggest an improvement to planning or comparing builds.
 body:
   - type: markdown
     attributes:
-      value: Please check existing requests first and add your example there if one matches.
+      value: |
+        Please check existing requests first and add your example there if one matches.
+        Suggestions help the maintainer understand how you use Wraeforge. Opening a
+        request doesn't put it on the roadmap. If you'd like to build it, mention
+        that here so you can discuss the approach before starting.
   - type: textarea
     id: problem
     attributes:

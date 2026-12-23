@@ -93,6 +93,12 @@ Compare ranked plans with your current build and review the exact gem changes be
 
 Wraeforge checks for updates automatically. You can also select **Check for updates** in the sidebar.
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. The maintainer decides what ships
+and how the app looks and works. Before taking on a larger change, read
+[how decisions are made](CONTRIBUTING.md#how-decisions-are-made) and open an issue to discuss it.
+
 ---
 
 Wraeforge is in early development and is not affiliated with Grinding Gear Games or the Path of Building Community.
