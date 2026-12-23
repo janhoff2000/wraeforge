@@ -1,7 +1,7 @@
 export const siteName = "Wraeforge for PoE2";
 export const repo = "https://github.com/janhoff2000/wraeforge";
 
-export const kofi = "https://ko-fi.com/jdhoffmann";
+export const kofi = "https://ko-fi.com/janhoffmann";
 
 export const guides = [
   {
