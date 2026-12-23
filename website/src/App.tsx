@@ -446,7 +446,7 @@ export function App({ guide, legal }: { guide?: Guide | undefined; legal?: Legal
           <a href={repo + "/blob/dev/CONTRIBUTING.md"}>
             Contribute <ArrowRight size={15} />
           </a>
-          <a href="/impressum/">Impressum</a>
+          <a href="/impressum/">Legal notice (Impressum)</a>
           <a href="/privacy/">Privacy</a>
         </HStack>
       </HStack>

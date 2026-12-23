@@ -6,4 +6,4 @@ FAQ | Open and close a question by clicking or pressing Enter | Playwright check
 Hero video | Scroll on screens at least 1024 × 640 CSS pixels with motion enabled | Playwright checks desktop seeking and skipping, reduced motion, and no MP4 downloads on phones in either orientation
 Search and AI discovery | Follow the Wraeforge guides below the screen tour | Playwright checks sitemap coverage, crawler rules, canonical links, social metadata, software schema, static content without scripts and navigation on desktop and mobile
 Ko-fi tips | Click Leave a tip via Ko-fi below the homepage FAQ | Playwright checks that nothing loads from Ko-fi before the click, that the panel address is right, and page width on desktop and mobile
-Legal pages | Follow Impressum or Privacy in the footer of any page | Playwright checks the footer links, contact details, both languages and page width on desktop and mobile
+Legal pages | Follow Legal notice (Impressum) or Privacy in the footer of any page | Playwright checks the footer links, contact details and page width on desktop and mobile

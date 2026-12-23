@@ -288,14 +288,13 @@ test("every page links to the Impressum and privacy policy", async ({ page }, in
   for (const start of ["/", "/poe2-trade-search/", "/privacy/"]) {
     await page.goto(start);
     await page.locator("footer").getByRole("link", { name: "Impressum" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Impressum");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Legal notice (Impressum)");
   }
   for (const text of ["Bahnhofstraße 47", "48143 Münster", "me@jandavidhoffmann.com"])
     await expect(page.locator("article").getByText(text).first()).toBeVisible();
   await page.screenshot({ path: info.outputPath("impressum.png"), fullPage: true });
   await page.locator("footer").getByRole("link", { name: "Privacy" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Privacy policy");
-  await expect(page.getByRole("heading", { name: "Datenschutzerklärung" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: info.outputPath("privacy.png"), fullPage: true });
   expect(errors).toEqual([]);

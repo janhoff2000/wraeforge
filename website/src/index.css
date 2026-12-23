@@ -646,8 +646,7 @@ dialog .previous {
   border-radius: 12px;
   border: 1px solid #ffffff24;
 }
-.legal h1,
-.legal h2:not(.type-title-3) {
+.legal h1 {
   font-size: clamp(32px, 4vw, 48px);
   font-weight: 555;
   line-height: 1.15;
