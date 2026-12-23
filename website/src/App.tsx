@@ -359,17 +359,9 @@ function Support() {
         />
       ) : (
         <Button size="lg" className="primary" onClick={() => setOpen(true)}>
-          Leave a tip
+          Leave a tip via Ko-fi
         </Button>
       )}
-      <Text>
-        The tip panel loads from Ko-fi when you open it. Ko-fi then receives your IP address and may
-        set cookies. More in the <a href="/privacy/">privacy policy</a>. You can also{" "}
-        <a href={kofi} target="_blank" rel="noreferrer">
-          open the Ko-fi page
-        </a>
-        .
-      </Text>
     </VStack>
   );
 }

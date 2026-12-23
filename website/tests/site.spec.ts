@@ -271,15 +271,11 @@ test("the Ko-fi panel loads only after a click", async ({ page }, info) => {
   await page.goto("/privacy/");
   await page.locator("footer").getByRole("link", { name: "Support" }).click();
   const section = page.locator("#support");
-  await expect(section.getByRole("link", { name: "open the Ko-fi page" })).toHaveAttribute(
-    "href",
-    kofi,
-  );
   await section.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath("support-closed.png") });
   await expect(section.locator("iframe")).toHaveCount(0);
   expect(requests).toEqual([]);
-  await section.getByRole("button", { name: "Leave a tip" }).click();
+  await section.getByRole("button", { name: "Leave a tip via Ko-fi" }).click();
   await expect(section.frameLocator("iframe").getByText("Ko-fi panel")).toBeVisible();
   expect(requests).toEqual([kofi + "/?hidefeed=true&widget=true&embed=true&preview=true"]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

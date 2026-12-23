@@ -619,7 +619,7 @@ dialog .previous {
   max-width: 70ch;
   text-wrap: pretty;
 }
-.guides:not(.support) a {
+.guides a {
   justify-content: space-between;
   padding-block: 18px;
   border-top: 1px solid #ffffff1c;
@@ -654,8 +654,7 @@ dialog .previous {
   letter-spacing: -0.05em;
   overflow-wrap: anywhere;
 }
-.legal p a,
-.support p a {
+.legal p a {
   display: inline;
   color: #aeb6ff;
 }

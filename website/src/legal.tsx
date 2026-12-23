@@ -82,7 +82,7 @@ const privacy: Version[] = [
       {
         title: "Tips through Ko-fi",
         body: [
-          "The tip panel comes from Ko-fi (Ko-fi Labs Limited, United Kingdom). It loads only when you click “Leave a tip”. Ko-fi then receives your IP address and browser details and may set cookies. The legal basis is your consent, which you give with that click (Art. 6(1)(a) GDPR, § 25(1) TDDDG). You can withdraw it for the future by reloading the page and not opening the panel again. The European Commission has found data protection in the United Kingdom adequate (Art. 45 GDPR).",
+          "The tip panel comes from Ko-fi (Ko-fi Labs Limited, United Kingdom). It loads only when you click “Leave a tip via Ko-fi”. Ko-fi then receives your IP address and browser details and may set cookies. The legal basis is your consent, which you give with that click (Art. 6(1)(a) GDPR, § 25(1) TDDDG). You can withdraw it for the future by reloading the page and not opening the panel again. The European Commission has found data protection in the United Kingdom adequate (Art. 45 GDPR).",
           "If you tip, Ko-fi and the payment provider Stripe process your payment details under their own privacy policies. I receive the amount, the time and what you enter, such as your name, email address and message, but not your full card number. I use this to process the tip (Art. 6(1)(b) GDPR) and keep it for as long as tax law requires (Art. 6(1)(c) GDPR).",
         ],
       },
@@ -141,7 +141,7 @@ const privacy: Version[] = [
       {
         title: "Trinkgeld über Ko-fi",
         body: [
-          "Das Trinkgeld-Fenster stammt von Ko-fi (Ko-fi Labs Limited, Vereinigtes Königreich). Es wird erst geladen, wenn Sie auf „Leave a tip“ klicken. Ko-fi erhält dann Ihre IP-Adresse und Angaben zu Ihrem Browser und kann Cookies setzen. Rechtsgrundlage ist Ihre Einwilligung, die Sie mit dem Klick erteilen (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Sie können sie für die Zukunft widerrufen, indem Sie die Seite neu laden und das Fenster nicht mehr öffnen. Für das Vereinigte Königreich besteht ein Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO).",
+          "Das Trinkgeld-Fenster stammt von Ko-fi (Ko-fi Labs Limited, Vereinigtes Königreich). Es wird erst geladen, wenn Sie auf „Leave a tip via Ko-fi“ klicken. Ko-fi erhält dann Ihre IP-Adresse und Angaben zu Ihrem Browser und kann Cookies setzen. Rechtsgrundlage ist Ihre Einwilligung, die Sie mit dem Klick erteilen (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Sie können sie für die Zukunft widerrufen, indem Sie die Seite neu laden und das Fenster nicht mehr öffnen. Für das Vereinigte Königreich besteht ein Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO).",
           "Wenn Sie ein Trinkgeld geben, verarbeiten Ko-fi und der Zahlungsdienstleister Stripe Ihre Zahlungsdaten nach ihren eigenen Datenschutzhinweisen. Ich erhalte den Betrag, den Zeitpunkt und Ihre Eingaben, etwa Name, E-Mail-Adresse und Nachricht, aber nicht Ihre vollständige Kartennummer. Ich nutze diese Daten, um das Trinkgeld abzuwickeln (Art. 6 Abs. 1 lit. b DSGVO), und bewahre sie so lange auf, wie es das Steuerrecht verlangt (Art. 6 Abs. 1 lit. c DSGVO).",
         ],
       },
