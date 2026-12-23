@@ -187,6 +187,11 @@ impl Engine {
                 lua.create_string(&out)
             })?,
         )?;
+        globals.set("__af_dds_info", lua.create_function(|_, path: String| {
+            let header = crate::dds::Header::read(std::fs::File::open(path)?)?;
+            let (cols, rows) = header.grid();
+            Ok((header.width, header.height, header.layers, cols, rows))
+        })?)?;
         let started = Instant::now();
         globals.set(
             "__af_get_time",

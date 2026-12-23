@@ -13,6 +13,7 @@ serde.workspace = true
 schemars = { version = "1", optional = true }
 thiserror.workspace = true
 flate2 = "1"
+zstd = "0.14.5"
 base64 = "0.22"
 dirs = "6"
 tempfile = "3"
@@ -28,7 +29,6 @@ specta = ["dep:specta"]
 
 [dev-dependencies]
 png = "0.18.1"
-zstd = "0.14.5"
 texture2ddecoder = "0.1.2"
 serde_json.workspace = true
 memory-stats = "1"

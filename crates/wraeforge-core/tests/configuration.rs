@@ -163,3 +163,45 @@ fn campaign_rewards_are_explicit_and_variant_local() -> Result<()> {
     assert_eq!(engine.stats()?.output["ColdResist"], 0.0);
     Ok(())
 }
+
+#[test]
+fn saved_026_rewards_survive_build_code_and_reopen() -> Result<()> {
+    // Trimmed 0.26 save. Beira was enabled, so PoB omitted its default value.
+    let mut engine = Engine::new(&EngineConfig::default())?;
+    engine.load_xml(include_str!("fixtures/campaign-0.26.xml"), "Campaign")?;
+    let check = |engine: &mut Engine| -> Result<()> {
+        let fields = engine.configuration()?.fields;
+        for (suffix, expected) in [
+            ("ClearfellBeira", "true"), ("FreythornKing In The Mists", "false"),
+            ("Crowbell", "true"), ("Blind Beast", "true"), ("Medallion", "3"),
+            ("Venom Draught", "4"), ("Seven Pillars", "3"),
+        ] {
+            let field = fields.iter().find(|f| f.id.ends_with(suffix)).unwrap();
+            assert_eq!(field.value, expected, "{suffix}");
+        }
+        let tree = engine.tree_allocation()?;
+        assert_eq!(tree.points.unwrap().quest_points, 4);
+        for id in [34570, 22820, 52660] {
+            assert!(tree.nodes.iter().any(|n| n.id == id), "missing reward {id}");
+        }
+        assert_eq!(engine.stats()?.output["ColdResist"], 10.0);
+        Ok(())
+    };
+    check(&mut engine)?;
+    let code = engine.export_code(false)?;
+    engine.load_build_code(&code)?;
+    check(&mut engine)?;
+    let saved = engine.snapshot_xml()?;
+    engine.load_xml(&saved, "Reopened")?;
+    check(&mut engine)?;
+
+    // A native node takes precedence over a leftover 0.26 input.
+    let mixed = saved.replacen("</ConfigSet>",
+        r#"<Input name="questAct 1ClearfellBeira" boolean="true"/></ConfigSet>"#, 1);
+    engine.load_xml(&mixed, "Mixed")?;
+    check(&mut engine)?;
+    engine.edit_configuration(&set("questAct 1ClearfellBeira", "false"))?;
+    engine.load_xml(&engine.snapshot_xml()?, "Disabled")?;
+    assert_eq!(engine.stats()?.output["ColdResist"], 0.0);
+    Ok(())
+}

@@ -76,6 +76,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let layout = engine.tree_layout()?;
     fs::write(out.join("layout.json"), serde_json::to_vec(&layout)?)?;
 
+    let tree = Path::new("TreeData").join(&layout.version);
+    fs::create_dir_all(out.join(&tree))?;
+    let sheets: std::collections::BTreeSet<_> = layout.sprites.values().map(|sprite| &sprite.file).collect();
+    for sheet in sheets.into_iter().filter(|file| file.ends_with(".dds.zst")) {
+        let path = tree.join(sheet);
+        let png = gem_icons::tree_png(&config.engine_dir.join("src").join(&path))
+            .map_err(|error| format!("{sheet}: {error:?}"))?;
+        fs::write(out.join(path), png)?;
+    }
+
     for icon in skills
         .groups
         .iter()

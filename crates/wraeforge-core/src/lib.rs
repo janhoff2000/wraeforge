@@ -7,6 +7,7 @@
 //!   (the desktop UI, the MCP server) should use.
 
 mod calcs;
+pub mod dds;
 mod document;
 pub use document::{create_build_file, update_build_file, DocumentSource};
 pub use calcs::*;

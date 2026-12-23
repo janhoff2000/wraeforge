@@ -521,6 +521,9 @@ fn pob_art(pob_src: &Path, path: &str) -> Response<Vec<u8>> {
         !part.is_empty() && !part.starts_with('.') && part.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c))
     });
     let file = pob_src.join(relative);
+    if safe && relative.starts_with("TreeData/") && relative.ends_with(".dds.zst") {
+        return art_response(path, gem_icons::tree_png(&file), "image/png");
+    }
     let content_type = match file.extension().and_then(|e| e.to_str()) {
         Some("webp") => "image/webp",
         Some("png") => "image/png",
